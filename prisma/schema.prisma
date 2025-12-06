@@ -1,0 +1,111 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  user_id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone    Int   @unique
+  is_anonymous Boolean  @default(false)
+  password  String
+  role     String   @default("USER") 
+  createdAt DateTime @default(now())
+}
+
+model questionnaries {
+  questionnaire_id   Int      @id @default(autoincrement())
+  user_id        Int
+  answers  String
+  createdAt    DateTime @default(now())
+}
+
+model mood_entries {
+  mood_id   Int      @id @default(autoincrement())
+  user_id      Int
+  mood  Int
+  createdAt   DateTime @default(now())
+}
+
+model admins {
+  admin_id   Int      @id @default(autoincrement())
+  user_id     Int
+  permission String
+} 
+
+model article {
+  article_id   Int      @id @default(autoincrement())
+  title     String
+  content   String
+  author    String
+}
+
+model counselor {
+  counselor_id   Int      @id @default(autoincrement())
+  user_id      Int
+  license_number      String
+  specialization String
+  bio  String
+  rating_avg Float @default(0)
+  availability_status String
+}
+
+model session {
+  session_id   Int      @id @default(autoincrement())
+  user_id      Int
+  counselor_id   Int
+  type     String
+  scheduled_at DateTime
+  started_at   DateTime?
+  ended_at     DateTime?
+  status     String
+}
+
+model messages {
+  message_id   Int      @id @default(autoincrement())
+  session_id   Int
+  sender_user_id    Int
+  content   String
+  sent_at    DateTime @default(now())
+  encrypted_flag Boolean @default(false)
+}
+
+model counselor_notes {
+  note_id   Int      @id @default(autoincrement())
+  counselor_id   Int
+  session_id   Int
+  note_text String
+  private_flag Boolean @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model video_calls {
+  call_id   Int      @id @default(autoincrement())
+  session_id   Int
+  meeting_link  String
+  duration Int
+  recording_url String?
+  quality_notes String?
+}
+
+model ratings {
+  rating_id   Int      @id @default(autoincrement())
+  session_id   Int
+  user_id      Int
+  counselor_id   Int
+  score Int
+  review String?
+  createdAt   DateTime @default(now())
+}
