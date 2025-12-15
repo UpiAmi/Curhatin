@@ -1,3 +1,5 @@
+// Load environment variables from .env into process.env early in startup
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
