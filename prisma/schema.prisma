@@ -1,0 +1,150 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  user_id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone    String   @unique
+  is_anonymous Boolean  @default(false)
+  password  String
+  createdAt    DateTime @default(now())
+
+ 
+  questionnaries questionnaries[]
+  mood_entries mood_entries[]
+  messages messages[]
+  sessions session[]
+  ratings ratings[]
+  counselor counselor?
+  admin admins?
+}
+
+model questionnaries {
+  questionnaire_id   Int      @id @default(autoincrement())
+  user_id        Int
+  answers  String
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [user_id])
+}
+
+
+model mood_entries {
+  mood_id   Int      @id @default(autoincrement())
+  user_id      Int
+  mood  Int
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [user_id])
+}
+
+model admins {
+  admin_id   Int      @id @default(autoincrement())
+  user_id     Int @unique
+  permission String
+
+  user User @relation(fields: [user_id], references: [user_id])
+} 
+
+model article {
+  article_id   Int      @id @default(autoincrement())
+  title     String
+  content   String
+  author    String
+}
+
+model counselor {
+  counselor_id   Int      @id @default(autoincrement())
+  user_id      Int @unique
+  license_number      String
+  specialization String
+  bio  String
+  rating_avg Float @default(0)
+  availability_status String
+
+  user User @relation(fields: [user_id], references: [user_id])
+  sessions session[]
+  notes counselor_notes[]
+  ratings ratings[]
+}
+
+model session {
+  session_id   Int      @id @default(autoincrement())
+  user_id      Int
+  counselor_id   Int
+  type     String
+  scheduled_at DateTime
+  started_at   DateTime?
+  ended_at     DateTime?
+  status     String
+
+  user User @relation(fields: [user_id], references: [user_id])
+  counselor counselor @relation(fields: [counselor_id], references: [counselor_id])
+  messages messages[]
+  ratings ratings[]
+  video_calls video_calls[]
+  notes counselor_notes[]
+}
+
+model messages {
+  message_id   Int      @id @default(autoincrement())
+  session_id   Int
+  sender_user_id    Int
+  content   String
+  sent_at    DateTime @default(now())
+  encrypted_flag Boolean @default(false)
+
+  session session @relation(fields: [session_id], references: [session_id])
+  sender User @relation(fields: [sender_user_id], references: [user_id])
+}
+
+model counselor_notes {
+  note_id   Int      @id @default(autoincrement())
+  counselor_id   Int
+  session_id   Int
+  note_text String
+  private_flag Boolean @default(true)
+  createdAt   DateTime @default(now())
+
+  counselor counselor @relation(fields: [counselor_id], references: [counselor_id])
+  session session @relation(fields: [session_id], references: [session_id])
+}
+
+model video_calls {
+  call_id   Int      @id @default(autoincrement())
+  session_id   Int
+  meeting_link  String
+  duration Int
+  recording_url String?
+  quality_notes String?
+
+  session session @relation(fields: [session_id], references: [session_id])
+}
+
+model ratings {
+  rating_id   Int      @id @default(autoincrement())
+  session_id   Int
+  user_id      Int
+  counselor_id   Int
+  score Int
+  review String?
+  createdAt   DateTime @default(now())
+
+  session session @relation(fields: [session_id], references: [session_id])
+  user User @relation(fields: [user_id], references: [user_id])
+  counselor counselor @relation(fields: [counselor_id], references: [counselor_id])
+}
